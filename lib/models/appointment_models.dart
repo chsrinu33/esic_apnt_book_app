@@ -6,10 +6,15 @@ class PatientDependent {
   final String relationship;
   final String uhid;
   final bool isAadhaarVerified;
+  final bool isPendingApproval;
   final String aadhaarStatusLabel;
   final String gender;
   final String age;
   final String ageGender;
+  final String dateOfBirth;
+  final String fatherHusbandName;
+  final String depPk;
+  final String referenceNumber;
 
   const PatientDependent({
     required this.id,
@@ -17,12 +22,56 @@ class PatientDependent {
     required this.relationship,
     required this.uhid,
     required this.isAadhaarVerified,
+    this.isPendingApproval = false,
     String? aadhaarStatusLabel,
     this.gender = '',
     this.age = '',
     required this.ageGender,
+    this.dateOfBirth = '',
+    this.fatherHusbandName = '',
+    this.depPk = '',
+    this.referenceNumber = '',
   }) : aadhaarStatusLabel =
             aadhaarStatusLabel ?? (isAadhaarVerified ? 'Verified' : 'Not Verified');
+
+  PatientDependent copyWith({
+    String? id,
+    String? name,
+    String? relationship,
+    String? uhid,
+    bool? isAadhaarVerified,
+    bool? isPendingApproval,
+    String? aadhaarStatusLabel,
+    String? gender,
+    String? age,
+    String? ageGender,
+    String? dateOfBirth,
+    String? fatherHusbandName,
+    String? depPk,
+    String? referenceNumber,
+  }) {
+    final nextVerified = isAadhaarVerified ?? this.isAadhaarVerified;
+    return PatientDependent(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      relationship: relationship ?? this.relationship,
+      uhid: uhid ?? this.uhid,
+      isAadhaarVerified: nextVerified,
+      isPendingApproval: isPendingApproval ?? this.isPendingApproval,
+      aadhaarStatusLabel:
+          aadhaarStatusLabel ??
+          (isAadhaarVerified != null
+              ? (nextVerified ? 'Verified' : 'Not Verified')
+              : this.aadhaarStatusLabel),
+      gender: gender ?? this.gender,
+      age: age ?? this.age,
+      ageGender: ageGender ?? this.ageGender,
+      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+      fatherHusbandName: fatherHusbandName ?? this.fatherHusbandName,
+      depPk: depPk ?? this.depPk,
+      referenceNumber: referenceNumber ?? this.referenceNumber,
+    );
+  }
 
   factory PatientDependent.fromApiJson(
     Map<String, dynamic> json, {
@@ -53,16 +102,44 @@ class PatientDependent {
       return '';
     }
 
-    final name = readKey(['name', 'Name', 'memberName']);
-    final relation = readKey(['relation', 'Relation', 'relationship']);
-    final rawGender = readKey(['gender', 'Gender']);
+    final name = readKey(['name', 'Name', 'memberName', 'dependantName', 'iPName']);
+    final relation = readKey([
+      'relation',
+      'Relation',
+      'relationship',
+      'dependantRelation',
+    ]);
+    final rawGender = readKey(['gender', 'Gender', 'iPGender', 'dependentGender']);
     final rawAge = readKey(['age', 'Age']);
-    final uhid = readKey(['uHID', 'UHID', 'uhid']);
+    final uhid = readKey(['uHID', 'UHID', 'uhid', 'empeuhid', 'dependentUHID']);
     final rawAadhaarStatus = readKey([
       'Aadhaarstatus',
       'aadhaarstatus',
       'aadhaarStatus',
       'AadhaarStatus',
+    ]);
+    final dateOfBirth = readKey([
+      'dob',
+      'DOB',
+      'dateOfBirth',
+      'DateOfBirth',
+      'depDateofBirth',
+      'iPDateOfBirth',
+    ]);
+    final fatherHusbandName = readKey([
+      'fatherName',
+      'FatherName',
+      'husName',
+      'husbandName',
+      'fatherHusbandName',
+      'FatherHusname',
+    ]);
+    final depPk = readKey(['depPk', 'DepPk', 'deppk', 'dep_pk', 'dependentId']);
+    final referenceNumber = readKey([
+      'refnumber',
+      'Refnumber',
+      'referenceNumber',
+      'ReferenceNumber',
     ]);
 
     final normalizedGender = _normalizeGender(rawGender);
@@ -73,8 +150,11 @@ class PatientDependent {
     ];
 
     final isVerified = _parseAadhaarVerified(rawAadhaarStatus);
+    final isPending = rawAadhaarStatus.toLowerCase().contains('pending');
     final displayAadhaarStatus = rawAadhaarStatus.isNotEmpty
-        ? (isVerified ? 'Verified' : 'Not Verified')
+        ? (isVerified
+            ? 'Verified'
+            : (isPending ? 'Pending for Approval' : 'Not Verified'))
         : 'Not Verified';
 
     return PatientDependent(
@@ -83,10 +163,15 @@ class PatientDependent {
       relationship: relation.isNotEmpty ? relation : 'Dependant',
       uhid: uhid,
       isAadhaarVerified: isVerified,
+      isPendingApproval: isPending,
       aadhaarStatusLabel: displayAadhaarStatus,
       gender: normalizedGender,
       age: formattedAge,
       ageGender: ageGenderParts.join(' • '),
+      dateOfBirth: dateOfBirth,
+      fatherHusbandName: fatherHusbandName,
+      depPk: depPk,
+      referenceNumber: referenceNumber,
     );
   }
 

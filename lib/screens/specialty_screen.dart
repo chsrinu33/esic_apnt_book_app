@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import '../aadhaar/models/aadhaar_models.dart';
+import '../aadhaar/screens/aadhaar_verification_screen.dart';
+import '../aadhaar/services/aadhaar_api_service.dart';
 import '../data/mock_data.dart';
 import '../models/appointment_models.dart';
+import '../services/facerd_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/esic_app_bar.dart';
@@ -12,12 +16,18 @@ class SpecialtyScreen extends StatefulWidget {
   final String ipNumber;
   final String location;
   final PatientDependent patient;
+  final AadhaarApiService? aadhaarApiService;
+  final FaceRDService? faceRDService;
+  final ValueChanged<PatientDependent>? onPatientUpdated;
 
   const SpecialtyScreen({
     super.key,
     required this.ipNumber,
     required this.location,
     required this.patient,
+    this.aadhaarApiService,
+    this.faceRDService,
+    this.onPatientUpdated,
   });
 
   @override
@@ -26,6 +36,48 @@ class SpecialtyScreen extends StatefulWidget {
 
 class _SpecialtyScreenState extends State<SpecialtyScreen> {
   String? _selectedSpecialty;
+  late PatientDependent _patient;
+
+  @override
+  void initState() {
+    super.initState();
+    _patient = widget.patient;
+  }
+
+  Future<void> _openAadhaarVerification() async {
+    final result = await Navigator.of(context).push<AadhaarVerificationResult>(
+      MaterialPageRoute(
+        builder: (_) => AadhaarVerificationScreen(
+          ipNumber: widget.ipNumber,
+          patient: _patient,
+          aadhaarApiService: widget.aadhaarApiService,
+          faceRDService: widget.faceRDService,
+        ),
+      ),
+    );
+
+    if (!mounted || result == null) return;
+
+    PatientDependent updated = _patient;
+    if (result.outcome == AadhaarVerificationOutcome.verified) {
+      updated = _patient.copyWith(
+        isAadhaarVerified: true,
+        isPendingApproval: false,
+        aadhaarStatusLabel: 'Verified',
+        referenceNumber: result.referenceNumber,
+      );
+    } else if (result.outcome == AadhaarVerificationOutcome.pendingApproval) {
+      updated = _patient.copyWith(
+        isAadhaarVerified: false,
+        isPendingApproval: true,
+        aadhaarStatusLabel: 'Pending for Approval',
+        referenceNumber: result.referenceNumber,
+      );
+    }
+
+    setState(() => _patient = updated);
+    widget.onPatientUpdated?.call(updated);
+  }
 
   Future<void> _onProceed() async {
     if (_selectedSpecialty == null || _selectedSpecialty!.isEmpty) {
@@ -40,7 +92,7 @@ class _SpecialtyScreenState extends State<SpecialtyScreen> {
     // Requirement 4: Verify face with Aadhaar FaceRD app and continue if face matches
     final bool isFaceMatched = await showFaceRDVerificationSheet(
       context,
-      patient: widget.patient,
+      patient: _patient,
       specialty: _selectedSpecialty!,
     );
 
@@ -60,7 +112,7 @@ class _SpecialtyScreenState extends State<SpecialtyScreen> {
           builder: (_) => SelectSlotScreen(
             ipNumber: widget.ipNumber,
             location: widget.location,
-            patient: widget.patient,
+            patient: _patient,
             specialty: _selectedSpecialty!,
           ),
         ),
@@ -70,7 +122,19 @@ class _SpecialtyScreenState extends State<SpecialtyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isVerified = widget.patient.isAadhaarVerified;
+    final isVerified = _patient.isAadhaarVerified;
+    final isPending = _patient.isPendingApproval;
+    final canVerifyAadhaar = !isVerified && !isPending;
+
+    final badgeBg = isVerified
+        ? EsicColors.verifiedBg
+        : (isPending ? const Color(0xFFFFF4E5) : EsicColors.notVerifiedBg);
+    final badgeText = isVerified
+        ? EsicColors.verifiedText
+        : (isPending ? const Color(0xFFB45309) : EsicColors.notVerifiedText);
+    final badgeLabel = isVerified
+        ? 'Aadhaar Verified'
+        : (isPending ? 'Pending for Approval' : 'Not Verified');
 
     return Scaffold(
       backgroundColor: EsicColors.scaffoldBg,
@@ -100,7 +164,7 @@ class _SpecialtyScreenState extends State<SpecialtyScreen> {
                       ),
                       alignment: Alignment.center,
                       child: Text(
-                        widget.patient.initials,
+                        _patient.initials,
                         style: const TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
@@ -114,7 +178,7 @@ class _SpecialtyScreenState extends State<SpecialtyScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.patient.name,
+                            _patient.name,
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -123,7 +187,7 @@ class _SpecialtyScreenState extends State<SpecialtyScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            widget.patient.relationship,
+                            _patient.relationship,
                             style: const TextStyle(
                               fontSize: 12,
                               color: EsicColors.textSecondary,
@@ -132,25 +196,49 @@ class _SpecialtyScreenState extends State<SpecialtyScreen> {
                         ],
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isVerified
-                            ? EsicColors.verifiedBg
-                            : EsicColors.notVerifiedBg,
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: canVerifyAadhaar ? _openAadhaarVerification : null,
                         borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(
-                        isVerified ? 'Aadhaar Verified' : 'Not Verified',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: isVerified
-                              ? EsicColors.verifiedText
-                              : EsicColors.notVerifiedText,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: badgeBg,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  badgeLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: badgeText,
+                                    decoration: canVerifyAadhaar
+                                        ? TextDecoration.underline
+                                        : TextDecoration.none,
+                                    decorationColor: badgeText,
+                                  ),
+                                ),
+                              ),
+                              if (canVerifyAadhaar) ...[
+                                const SizedBox(width: 3),
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  size: 9,
+                                  color: badgeText,
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

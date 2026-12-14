@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../aadhaar/services/aadhaar_api_service.dart';
 import '../data/mock_data.dart';
 import '../services/esic_api_service.dart';
+import '../services/facerd_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/esic_primary_button.dart';
@@ -9,8 +11,15 @@ import 'dependent_list_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   final EsicApiService? apiService;
+  final AadhaarApiService? aadhaarApiService;
+  final FaceRDService? faceRDService;
 
-  const LoginScreen({super.key, this.apiService});
+  const LoginScreen({
+    super.key,
+    this.apiService,
+    this.aadhaarApiService,
+    this.faceRDService,
+  });
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -73,6 +82,8 @@ class _LoginScreenState extends State<LoginScreen> {
             ipNumber: ipNumber,
             location: EsicMockData.staticLocation,
             dependents: dependents,
+            aadhaarApiService: widget.aadhaarApiService,
+            faceRDService: widget.faceRDService,
           ),
         ),
       );

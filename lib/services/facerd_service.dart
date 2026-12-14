@@ -32,13 +32,18 @@ class FaceRDService {
     }
   }
 
+  static const String androidFaceRdStoreUrl =
+      'https://play.google.com/store/apps/details?id=in.gov.uidai.facerd';
+  static const String iosFaceRdStoreUrl =
+      'https://apps.apple.com/in/app/aadhaarfacerd/id6479888451';
+
   /// Generates UIDAI FaceRD PidOptions XML payload.
-  String buildPidOptionsXml({String env = 'P'}) {
+  String buildPidOptionsXml({String env = 'P', String wadh = ''}) {
     final txnId = _generateTxnId();
     final buffer = StringBuffer()
       ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
       ..writeln('<PidOptions ver="1.0" env="$env">')
-      ..writeln('  <Opts format="0" pidVer="2.0" otp="" wadh="" />')
+      ..writeln('  <Opts format="0" pidVer="2.0" otp="" wadh="$wadh" />')
       ..writeln('  <CustOpts>')
       ..writeln('    <Param name="txnId" value="$txnId" />')
       ..writeln('    <Param name="language" value="en" />');
@@ -55,8 +60,11 @@ class FaceRDService {
   }
 
   /// Launches the Aadhaar FaceRD app and validates PID XML capture status.
-  Future<FaceRDResult> verifyWithFaceRDApp() async {
-    final xml = buildPidOptionsXml();
+  Future<FaceRDResult> verifyWithFaceRDApp({
+    String env = 'P',
+    String wadh = '',
+  }) async {
+    final xml = buildPidOptionsXml(env: env, wadh: wadh);
     try {
       final String? responseXml = await _channel.invokeMethod<String>(
         'launchFaceRD',
@@ -97,6 +105,20 @@ class FaceRDService {
         matched: false,
         message: 'Unexpected error during FaceRD verification: $e',
       );
+    }
+  }
+
+  /// Opens the platform app store page to install UIDAI Aadhaar FaceRD.
+  Future<bool> openFaceRDStore() async {
+    final url = Platform.isIOS ? iosFaceRdStoreUrl : androidFaceRdStoreUrl;
+    try {
+      final opened = await _channel.invokeMethod<bool>(
+        'openExternalUrl',
+        {'url': url},
+      );
+      return opened ?? false;
+    } catch (_) {
+      return false;
     }
   }
 
