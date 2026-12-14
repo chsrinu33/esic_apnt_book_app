@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'aadhaar/services/aadhaar_api_service.dart';
 import 'screens/login_screen.dart';
 import 'services/esic_api_service.dart';
+import 'services/facerd_service.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -18,8 +20,15 @@ void main() {
 
 class EsicDemoApp extends StatelessWidget {
   final EsicApiService? apiService;
+  final AadhaarApiService? aadhaarApiService;
+  final FaceRDService? faceRDService;
 
-  const EsicDemoApp({super.key, this.apiService});
+  const EsicDemoApp({
+    super.key,
+    this.apiService,
+    this.aadhaarApiService,
+    this.faceRDService,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +36,11 @@ class EsicDemoApp extends StatelessWidget {
       title: 'ESIC Demo App',
       debugShowCheckedModeBanner: false,
       theme: EsicTheme.lightTheme,
-      home: LoginScreen(apiService: apiService),
+      home: LoginScreen(
+        apiService: apiService,
+        aadhaarApiService: aadhaarApiService,
+        faceRDService: faceRDService,
+      ),
     );
   }
 }

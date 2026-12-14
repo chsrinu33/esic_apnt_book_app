@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import '../aadhaar/models/aadhaar_models.dart';
+import '../aadhaar/screens/aadhaar_verification_screen.dart';
+import '../aadhaar/services/aadhaar_api_service.dart';
 import '../models/appointment_models.dart';
+import '../services/facerd_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/esic_app_bar.dart';
 import 'specialty_screen.dart';
@@ -10,12 +14,16 @@ class DependentListScreen extends StatefulWidget {
   final String ipNumber;
   final String location;
   final List<PatientDependent> dependents;
+  final AadhaarApiService? aadhaarApiService;
+  final FaceRDService? faceRDService;
 
   const DependentListScreen({
     super.key,
     required this.ipNumber,
     required this.location,
     required this.dependents,
+    this.aadhaarApiService,
+    this.faceRDService,
   });
 
   @override
@@ -24,8 +32,15 @@ class DependentListScreen extends StatefulWidget {
 
 class _DependentListScreenState extends State<DependentListScreen> {
   _AadhaarFilter _selectedFilter = _AadhaarFilter.all;
+  late List<PatientDependent> _dependents;
 
-  List<PatientDependent> get _allDependents => widget.dependents;
+  @override
+  void initState() {
+    super.initState();
+    _dependents = List<PatientDependent>.from(widget.dependents);
+  }
+
+  List<PatientDependent> get _allDependents => _dependents;
 
   List<PatientDependent> get _filteredDependents {
     switch (_selectedFilter) {
@@ -44,6 +59,50 @@ class _DependentListScreenState extends State<DependentListScreen> {
   int get _notVerifiedCount =>
       _allDependents.where((p) => !p.isAadhaarVerified).length;
 
+  void _updatePatient(PatientDependent updated) {
+    final idx = _dependents.indexWhere((p) => p.id == updated.id);
+    if (idx != -1) {
+      setState(() {
+        _dependents[idx] = updated;
+      });
+    }
+  }
+
+  Future<void> _openAadhaarVerification(PatientDependent patient) async {
+    final result = await Navigator.of(context).push<AadhaarVerificationResult>(
+      MaterialPageRoute(
+        builder: (_) => AadhaarVerificationScreen(
+          ipNumber: widget.ipNumber,
+          patient: patient,
+          aadhaarApiService: widget.aadhaarApiService,
+          faceRDService: widget.faceRDService,
+        ),
+      ),
+    );
+
+    if (!mounted || result == null) return;
+
+    if (result.outcome == AadhaarVerificationOutcome.verified) {
+      _updatePatient(
+        patient.copyWith(
+          isAadhaarVerified: true,
+          isPendingApproval: false,
+          aadhaarStatusLabel: 'Verified',
+          referenceNumber: result.referenceNumber,
+        ),
+      );
+    } else if (result.outcome == AadhaarVerificationOutcome.pendingApproval) {
+      _updatePatient(
+        patient.copyWith(
+          isAadhaarVerified: false,
+          isPendingApproval: true,
+          aadhaarStatusLabel: 'Pending for Approval',
+          referenceNumber: result.referenceNumber,
+        ),
+      );
+    }
+  }
+
   void _selectPatient(PatientDependent patient) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -51,6 +110,9 @@ class _DependentListScreenState extends State<DependentListScreen> {
           ipNumber: widget.ipNumber,
           location: widget.location,
           patient: patient,
+          aadhaarApiService: widget.aadhaarApiService,
+          faceRDService: widget.faceRDService,
+          onPatientUpdated: _updatePatient,
         ),
       ),
     );
@@ -200,6 +262,10 @@ class _DependentListScreenState extends State<DependentListScreen> {
                   return _DependentPatientCard(
                     patient: patient,
                     onTap: () => _selectPatient(patient),
+                    onAadhaarStatusTap:
+                        !patient.isAadhaarVerified && !patient.isPendingApproval
+                            ? () => _openAadhaarVerification(patient)
+                            : null,
                   );
                 },
               ),
@@ -256,15 +322,32 @@ class _FilterChipButton extends StatelessWidget {
 class _DependentPatientCard extends StatelessWidget {
   final PatientDependent patient;
   final VoidCallback onTap;
+  final VoidCallback? onAadhaarStatusTap;
 
   const _DependentPatientCard({
     required this.patient,
     required this.onTap,
+    this.onAadhaarStatusTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final isVerified = patient.isAadhaarVerified;
+    final isPending = patient.isPendingApproval;
+    final isClickableNotVerified = onAadhaarStatusTap != null;
+
+    final badgeBg = isVerified
+        ? EsicColors.verifiedBg
+        : (isPending ? const Color(0xFFFFF4E5) : EsicColors.notVerifiedBg);
+    final badgeBorder = isVerified
+        ? EsicColors.verifiedBorder
+        : (isPending ? const Color(0xFFFCD34D) : EsicColors.notVerifiedBorder);
+    final badgeTextColor = isVerified
+        ? EsicColors.verifiedText
+        : (isPending ? const Color(0xFFB45309) : EsicColors.notVerifiedText);
+    final badgeIcon = isVerified
+        ? Icons.verified_rounded
+        : (isPending ? Icons.hourglass_top_rounded : Icons.gpp_maybe_rounded);
 
     return Material(
       color: EsicColors.cardBg,
@@ -416,46 +499,57 @@ class _DependentPatientCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 5),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isVerified
-                                ? EsicColors.verifiedBg
-                                : EsicColors.notVerifiedBg,
+                        Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: onAadhaarStatusTap,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: isVerified
-                                  ? EsicColors.verifiedBorder
-                                  : EsicColors.notVerifiedBorder,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: badgeBg,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: badgeBorder),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    badgeIcon,
+                                    size: 14,
+                                    color: badgeTextColor,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      patient.aadhaarStatusLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: badgeTextColor,
+                                        decoration: isClickableNotVerified
+                                            ? TextDecoration.underline
+                                            : TextDecoration.none,
+                                        decorationColor: badgeTextColor,
+                                      ),
+                                    ),
+                                  ),
+                                  if (isClickableNotVerified) ...[
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      size: 10,
+                                      color: badgeTextColor,
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                isVerified
-                                    ? Icons.verified_rounded
-                                    : Icons.gpp_maybe_rounded,
-                                size: 14,
-                                color: isVerified
-                                    ? EsicColors.verifiedText
-                                    : EsicColors.notVerifiedText,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                patient.aadhaarStatusLabel,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: isVerified
-                                      ? EsicColors.verifiedText
-                                      : EsicColors.notVerifiedText,
-                                ),
-                              ),
-                            ],
                           ),
                         ),
                       ],

@@ -59,6 +59,16 @@ import UIKit
         } else {
           result(FlutterError(code: "NOT_INSTALLED", message: "Aadhaar FaceRD app is not installed", details: nil))
         }
+      case "openExternalUrl":
+        guard let args = call.arguments as? [String: Any],
+              let urlString = args["url"] as? String,
+              let url = URL(string: urlString) else {
+          result(false)
+          return
+        }
+        UIApplication.shared.open(url, options: [:]) { success in
+          result(success)
+        }
       default:
         result(FlutterMethodNotImplemented)
       }
