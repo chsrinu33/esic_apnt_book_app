@@ -127,7 +127,7 @@ class _AadhaarMismatchScreenState extends State<AadhaarMismatchScreen> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: EsicColors.notVerifiedBg,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: EsicColors.notVerifiedBorder),
                 ),
                 child: const Row(
@@ -153,82 +153,119 @@ class _AadhaarMismatchScreenState extends State<AadhaarMismatchScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-
-              const Text(
-                AadhaarConstants.aadhaarMismatchConsentMsg,
-                style: TextStyle(
-                  color: EsicColors.textPrimary,
-                  fontSize: 12,
-                  height: 1.45,
-                ),
-              ),
               const SizedBox(height: 14),
 
-              // Comparative Details Table (ESIC vs UIDAI)
-              _buildTableHeader(),
-              _buildTableRow(
-                label: 'Name',
-                esicValue: widget.patient.name,
-                uidaiValue: widget.aadhaarKyc.name,
-                isOddRow: true,
-              ),
-              _buildTableRow(
-                label: 'DOB',
-                esicValue: esicDob.isNotEmpty ? esicDob : 'N/A',
-                uidaiValue: uidaiDob.isNotEmpty ? uidaiDob : 'N/A',
-                isOddRow: false,
-                uidaiAction: widget.aadhaarKyc.isOnlyYearInDob
-                    ? InkWell(
-                        onTap: _pickDobForYearOnly,
-                        child: const Padding(
-                          padding: EdgeInsets.only(top: 4),
-                          child: Text(
-                            'Select DOB',
-                            style: TextStyle(
-                              color: EsicColors.primaryMaroon,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              decoration: TextDecoration.underline,
-                              decorationColor: EsicColors.primaryMaroon,
-                            ),
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
-              _buildTableRow(
-                label: 'Gender',
-                esicValue: widget.patient.gender.isNotEmpty
-                    ? widget.patient.gender
-                    : 'N/A',
-                uidaiValue: widget.aadhaarKyc.gender.isNotEmpty
-                    ? widget.aadhaarKyc.gender
-                    : 'N/A',
-                isOddRow: true,
-              ),
-              if (_isSelf)
-                _buildTableRow(
-                  label: 'Father/Husband Name',
-                  esicValue: widget.patient.fatherHusbandName.isNotEmpty
-                      ? widget.patient.fatherHusbandName
-                      : 'N/A',
-                  uidaiValue: widget.aadhaarKyc.fatherName.isNotEmpty
-                      ? widget.aadhaarKyc.fatherName
-                      : 'N/A',
-                  isOddRow: false,
-                ),
-
-              const SizedBox(height: 18),
-
-              // ABHA Declaration
+              // Comparative Details Card (ESIC vs UIDAI)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
                 decoration: BoxDecoration(
                   color: EsicColors.cardBg,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: EsicColors.borderLight),
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      AadhaarConstants.aadhaarMismatchConsentMsg,
+                      style: TextStyle(
+                        color: EsicColors.textSecondary,
+                        fontSize: 12,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    _buildTableHeader(),
+                    _buildTableRow(
+                      label: 'Name',
+                      esicValue: widget.patient.name,
+                      uidaiValue: widget.aadhaarKyc.name,
+                      isMismatch: widget.aadhaarKyc.matchName
+                          .toLowerCase()
+                          .contains('mismatch'),
+                    ),
+                    const Divider(height: 1, color: Color(0xFFF0F0F2)),
+                    _buildTableRow(
+                      label: 'DOB',
+                      esicValue: esicDob.isNotEmpty ? esicDob : 'N/A',
+                      uidaiValue: uidaiDob.isNotEmpty ? uidaiDob : 'N/A',
+                      isMismatch: widget.aadhaarKyc.matchDob
+                          .toLowerCase()
+                          .contains('mismatch'),
+                      uidaiAction: widget.aadhaarKyc.isOnlyYearInDob
+                          ? InkWell(
+                              onTap: _pickDobForYearOnly,
+                              child: const Padding(
+                                padding: EdgeInsets.only(top: 4),
+                                child: Text(
+                                  'Select DOB',
+                                  style: TextStyle(
+                                    color: EsicColors.primaryMaroon,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: EsicColors.primaryMaroon,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                    const Divider(height: 1, color: Color(0xFFF0F0F2)),
+                    _buildTableRow(
+                      label: 'Gender',
+                      esicValue: widget.patient.gender.isNotEmpty
+                          ? widget.patient.gender
+                          : 'N/A',
+                      uidaiValue: widget.aadhaarKyc.gender.isNotEmpty
+                          ? widget.aadhaarKyc.gender
+                          : 'N/A',
+                      isMismatch: widget.aadhaarKyc.matchGender
+                          .toLowerCase()
+                          .contains('mismatch'),
+                    ),
+                    if (_isSelf) ...[
+                      const Divider(height: 1, color: Color(0xFFF0F0F2)),
+                      _buildTableRow(
+                        label: 'Father/Husband Name',
+                        esicValue: widget.patient.fatherHusbandName.isNotEmpty
+                            ? widget.patient.fatherHusbandName
+                            : 'N/A',
+                        uidaiValue: widget.aadhaarKyc.fatherName.isNotEmpty
+                            ? widget.aadhaarKyc.fatherName
+                            : 'N/A',
+                        isMismatch: widget.aadhaarKyc.matchFatherHus
+                            .toLowerCase()
+                            .contains('mismatch'),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // ABHA Declaration White Card
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: EsicColors.cardBg,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,17 +274,17 @@ class _AadhaarMismatchScreenState extends State<AadhaarMismatchScreen> {
                       AadhaarConstants.abhaDeclarationTitle,
                       style: TextStyle(
                         color: EsicColors.textDark,
-                        fontSize: 14,
+                        fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SizedBox(
-                          width: 28,
-                          height: 28,
+                          width: 24,
+                          height: 24,
                           child: Checkbox(
                             value: _isAbhaChecked,
                             activeColor: EsicColors.primaryMaroon,
@@ -256,7 +293,7 @@ class _AadhaarMismatchScreenState extends State<AadhaarMismatchScreen> {
                             },
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 10),
                         const Expanded(
                           child: Text(
                             AadhaarConstants.abhaDeclarationMsg,
@@ -288,8 +325,8 @@ class _AadhaarMismatchScreenState extends State<AadhaarMismatchScreen> {
   Widget _buildTableHeader() {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFECEEF2),
-        borderRadius: BorderRadius.circular(8),
+        color: EsicColors.primaryMaroonSoft,
+        borderRadius: BorderRadius.circular(10),
       ),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
       child: const Row(
@@ -300,32 +337,32 @@ class _AadhaarMismatchScreenState extends State<AadhaarMismatchScreen> {
               'Details',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: EsicColors.textPrimary,
-                fontSize: 12.5,
+                color: EsicColors.primaryMaroon,
+                fontSize: 12,
               ),
             ),
           ),
-          SizedBox(width: 6),
+          SizedBox(width: 8),
           Expanded(
             flex: 2,
             child: Text(
               'ESIC',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: EsicColors.textPrimary,
-                fontSize: 12.5,
+                color: EsicColors.primaryMaroon,
+                fontSize: 12,
               ),
             ),
           ),
-          SizedBox(width: 6),
+          SizedBox(width: 8),
           Expanded(
             flex: 2,
             child: Text(
               'UIDAI',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: EsicColors.textPrimary,
-                fontSize: 12.5,
+                color: EsicColors.primaryMaroon,
+                fontSize: 12,
               ),
             ),
           ),
@@ -338,23 +375,11 @@ class _AadhaarMismatchScreenState extends State<AadhaarMismatchScreen> {
     required String label,
     required String esicValue,
     required String uidaiValue,
-    required bool isOddRow,
+    bool isMismatch = false,
     Widget? uidaiAction,
   }) {
-    final rowBg = isOddRow ? const Color(0xFFFFF5F6) : const Color(0xFFF3F6FA);
-    final sideColor =
-        isOddRow ? EsicColors.primaryMaroon : const Color(0xFF5C7AEA);
-
     return Container(
-      margin: const EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-      decoration: BoxDecoration(
-        color: rowBg,
-        borderRadius: BorderRadius.circular(8),
-        border: Border(
-          left: BorderSide(color: sideColor, width: 4),
-        ),
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -364,12 +389,12 @@ class _AadhaarMismatchScreenState extends State<AadhaarMismatchScreen> {
               label,
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
-                fontSize: 12.5,
+                fontSize: 12,
                 color: EsicColors.textPrimary,
               ),
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Expanded(
             flex: 2,
             child: Text(
@@ -380,7 +405,7 @@ class _AadhaarMismatchScreenState extends State<AadhaarMismatchScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Expanded(
             flex: 2,
             child: Column(
@@ -388,10 +413,12 @@ class _AadhaarMismatchScreenState extends State<AadhaarMismatchScreen> {
               children: [
                 Text(
                   uidaiValue,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: EsicColors.textDark,
+                    fontWeight: isMismatch ? FontWeight.w600 : FontWeight.w500,
+                    color: isMismatch
+                        ? EsicColors.primaryMaroon
+                        : EsicColors.textDark,
                   ),
                 ),
                 ?uidaiAction,

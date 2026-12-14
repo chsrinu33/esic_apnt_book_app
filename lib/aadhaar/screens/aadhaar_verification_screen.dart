@@ -405,30 +405,27 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
             SafeArea(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                 child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Update Aadhaar',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: EsicColors.textDark,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Patient Details Card (reused from UpdateAadhaarScreen)
+                      // Patient Context Card (matching DependentListScreen & SpecialtyScreen)
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: EsicColors.cardBg,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: EsicColors.borderLight),
+                          border: Border.all(color: const Color(0xFFECECEE)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.03),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -436,17 +433,17 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                             Row(
                               children: [
                                 Container(
-                                  width: 38,
-                                  height: 38,
+                                  width: 40,
+                                  height: 40,
                                   decoration: BoxDecoration(
                                     color: EsicColors.primaryMaroonLight,
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
                                     widget.patient.initials,
                                     style: const TextStyle(
-                                      fontSize: 13.5,
+                                      fontSize: 14,
                                       fontWeight: FontWeight.w700,
                                       color: EsicColors.primaryMaroon,
                                     ),
@@ -461,14 +458,14 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                                       Text(
                                         widget.patient.name,
                                         style: const TextStyle(
-                                          fontSize: 14.5,
+                                          fontSize: 15,
                                           fontWeight: FontWeight.w700,
                                           color: EsicColors.textDark,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '${widget.patient.relationship}  •  IP: ${widget.ipNumber}',
+                                        widget.patient.relationship,
                                         style: const TextStyle(
                                           fontSize: 12,
                                           color: EsicColors.textSecondary,
@@ -477,9 +474,45 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                                     ],
                                   ),
                                 ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: EsicColors.primaryMaroonLight,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.badge_outlined,
+                                        size: 13,
+                                        color: EsicColors.primaryMaroon,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        'IP: ${widget.ipNumber}',
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: EsicColors.primaryMaroon,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
-                            const SizedBox(height: 14),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Divider(
+                                height: 1,
+                                color: Color(0xFFF0F0F2),
+                              ),
+                            ),
                             Row(
                               children: [
                                 Expanded(
@@ -488,6 +521,7 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                                     value: displayDob,
                                   ),
                                 ),
+                                const SizedBox(width: 12),
                                 Expanded(
                                   child: _InfoItem(
                                     label: 'Gender',
@@ -500,7 +534,7 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                             ),
                             if (_isSelf &&
                                 widget.patient.fatherHusbandName.isNotEmpty) ...[
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 12),
                               _InfoItem(
                                 label: 'Father/Husband Name',
                                 value: widget.patient.fatherHusbandName,
@@ -511,16 +545,20 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      // Aadhaar Verification Form Container
+                      // Main White Form Card (matching LoginScreen, SpecialtyScreen & ReviewBookingScreen)
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.fromLTRB(18, 20, 18, 22),
                         decoration: BoxDecoration(
-                          color: EsicColors.primaryMaroonSoft,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: EsicColors.primaryMaroonLight,
-                          ),
+                          color: EsicColors.cardBg,
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 16,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -528,9 +566,9 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                             const Text(
                               'Enter Aadhaar Number',
                               style: TextStyle(
-                                fontSize: 13.5,
+                                fontSize: 14.5,
                                 fontWeight: FontWeight.w600,
-                                color: EsicColors.textPrimary,
+                                color: EsicColors.textDark,
                               ),
                             ),
                             const SizedBox(height: 10),
@@ -547,26 +585,13 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                               ],
                               onChanged: _onAadhaarChanged,
                               style: const TextStyle(
-                                fontSize: 14.5,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 1.0,
                                 color: EsicColors.textDark,
                               ),
-                              decoration: InputDecoration(
+                              decoration: _buildInputDecoration(
                                 hintText: 'Enter 12-digit Aadhaar Number',
-                                hintStyle: const TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w400,
-                                  letterSpacing: 0,
-                                  color: EsicColors.textMuted,
-                                ),
-                                counterText: '',
-                                filled: true,
-                                fillColor: Colors.white,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 14,
-                                ),
                                 suffixIcon: IconButton(
                                   tooltip: _isAadhaarVisible
                                       ? 'Hide Aadhaar'
@@ -584,31 +609,6 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                                     size: 20,
                                   ),
                                 ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  borderSide: const BorderSide(
-                                    color: EsicColors.borderLight,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  borderSide: const BorderSide(
-                                    color: EsicColors.borderLight,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  borderSide: const BorderSide(
-                                    color: EsicColors.primaryMaroon,
-                                    width: 1.4,
-                                  ),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  borderSide: const BorderSide(
-                                    color: EsicColors.notVerifiedText,
-                                  ),
-                                ),
                               ),
                               validator: (value) {
                                 final clean = (value ?? '').trim();
@@ -621,15 +621,15 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                                 return null;
                               },
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 14),
 
                             // Terms & Conditions Checkbox
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 SizedBox(
-                                  width: 28,
-                                  height: 28,
+                                  width: 24,
+                                  height: 24,
                                   child: Checkbox(
                                     key: const Key('aadhaar_terms_checkbox'),
                                     value: _isTermsAccepted,
@@ -643,17 +643,17 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                                         : null,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: Padding(
-                                    padding: const EdgeInsets.only(top: 4),
+                                    padding: const EdgeInsets.only(top: 2),
                                     child: RichText(
                                       text: TextSpan(
                                         style: const TextStyle(
                                           fontFamily: 'Montserrat',
                                           fontSize: 12,
                                           height: 1.45,
-                                          color: EsicColors.textPrimary,
+                                          color: EsicColors.textSecondary,
                                         ),
                                         children: [
                                           TextSpan(
@@ -687,27 +687,50 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                             // Authentication Methods (revealed once valid 12-digit Aadhaar is entered)
                             if (_isValidAadhaar) ...[
                               const SizedBox(height: 18),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _AuthMethodCard(
-                                      icon: Icons
-                                          .face_retouching_natural_rounded,
-                                      buttonLabel: 'Face\nAuthentication',
-                                      onTap: _isLoading
-                                          ? null
-                                          : _handleFaceAuthentication,
+                              const Divider(
+                                height: 1,
+                                color: Color(0xFFF0F0F2),
+                              ),
+                              const SizedBox(height: 16),
+                              const Text(
+                                'Choose Authentication Method',
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: EsicColors.textDark,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Expanded(
+                                      child: _AuthMethodCard(
+                                        icon: Icons
+                                            .face_retouching_natural_rounded,
+                                        title: 'Face Authentication',
+                                        subtitle: 'Via FaceRD App',
+                                        onTap: _isLoading
+                                            ? null
+                                            : _handleFaceAuthentication,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: _AuthMethodCard(
-                                      icon: Icons.password_rounded,
-                                      buttonLabel: 'Get OTP',
-                                      onTap: _isLoading ? null : _handleGetOtp,
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: _AuthMethodCard(
+                                        icon: Icons.password_rounded,
+                                        title: 'Get OTP',
+                                        subtitle: _isOtpReceived
+                                            ? 'OTP Sent'
+                                            : 'Aadhaar Mobile',
+                                        isSelected: _isOtpReceived,
+                                        onTap: _isLoading ? null : _handleGetOtp,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ],
 
@@ -716,26 +739,55 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                               const SizedBox(height: 18),
                               const Divider(
                                 height: 1,
-                                color: EsicColors.primaryMaroonLight,
+                                color: Color(0xFFF0F0F2),
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 16),
                               if (_aadhaarStatusMsg.isNotEmpty) ...[
-                                Text(
-                                  _aadhaarStatusMsg,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: EsicColors.verifiedText,
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: EsicColors.verifiedBg,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: EsicColors.verifiedBorder,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Icon(
+                                        Icons.check_circle_outline_rounded,
+                                        size: 17,
+                                        color: EsicColors.verifiedText,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          _aadhaarStatusMsg,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            height: 1.4,
+                                            fontWeight: FontWeight.w500,
+                                            color: EsicColors.verifiedText,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(height: 10),
+                                const SizedBox(height: 14),
                               ],
                               const Text(
                                 'Enter OTP',
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: EsicColors.textPrimary,
+                                  color: EsicColors.textDark,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -755,42 +807,11 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                                   letterSpacing: 3.0,
                                   color: EsicColors.textDark,
                                 ),
-                                decoration: InputDecoration(
+                                decoration: _buildInputDecoration(
                                   hintText: '6-digit OTP',
-                                  hintStyle: const TextStyle(
-                                    fontSize: 13.5,
-                                    letterSpacing: 0,
-                                    color: EsicColors.textMuted,
-                                  ),
-                                  counterText: '',
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 14,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(
-                                      color: EsicColors.borderLight,
-                                    ),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(
-                                      color: EsicColors.borderLight,
-                                    ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(
-                                      color: EsicColors.primaryMaroon,
-                                      width: 1.4,
-                                    ),
-                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 18),
                               EsicPrimaryButton(
                                 label: 'Validate',
                                 isLoading: _isLoading,
@@ -798,37 +819,65 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                               ),
                             ],
 
-                            // FaceRD App Download Info Note
+                            // FaceRD App Download Info Note (matching SpecialtyScreen info banner)
                             if (_isValidAadhaar) ...[
                               const SizedBox(height: 16),
-                              RichText(
-                                text: TextSpan(
-                                  style: const TextStyle(
-                                    fontFamily: 'Montserrat',
-                                    fontSize: 12,
-                                    height: 1.45,
-                                    color: EsicColors.textPrimary,
-                                  ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: EsicColors.primaryMaroonSoft,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const TextSpan(
-                                      text:
-                                          'For Face Authentication process, '
-                                          'AadhaarFaceRd App must be installed in the mobile. '
-                                          'To Download ',
-                                    ),
-                                    TextSpan(
-                                      text: 'Click Here',
-                                      style: const TextStyle(
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 1),
+                                      child: Icon(
+                                        Icons.face_retouching_natural_rounded,
+                                        size: 18,
                                         color: EsicColors.primaryMaroon,
-                                        fontWeight: FontWeight.w600,
-                                        decoration: TextDecoration.underline,
-                                        decorationColor:
-                                            EsicColors.primaryMaroon,
                                       ),
-                                      recognizer: TapGestureRecognizer()
-                                        ..onTap = () {
-                                          _faceRDService.openFaceRDStore();
-                                        },
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: RichText(
+                                        text: TextSpan(
+                                          style: const TextStyle(
+                                            fontFamily: 'Montserrat',
+                                            fontSize: 11.5,
+                                            height: 1.45,
+                                            color: EsicColors.textPrimary,
+                                          ),
+                                          children: [
+                                            const TextSpan(
+                                              text:
+                                                  'For Face Authentication process, '
+                                                  'AadhaarFaceRd App must be installed in the mobile. '
+                                                  'To Download ',
+                                            ),
+                                            TextSpan(
+                                              text: 'Click Here',
+                                              style: const TextStyle(
+                                                color: EsicColors.primaryMaroon,
+                                                fontWeight: FontWeight.w600,
+                                                decoration:
+                                                    TextDecoration.underline,
+                                                decorationColor:
+                                                    EsicColors.primaryMaroon,
+                                              ),
+                                              recognizer: TapGestureRecognizer()
+                                                ..onTap = () {
+                                                  _faceRDService
+                                                      .openFaceRDStore();
+                                                },
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -863,6 +912,62 @@ class _AadhaarVerificationScreenState extends State<AadhaarVerificationScreen> {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _buildInputDecoration({
+    required String hintText,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        letterSpacing: 0,
+        color: EsicColors.textMuted,
+      ),
+      counterText: '',
+      filled: true,
+      fillColor: const Color(0xFFF6F6F7),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 15,
+      ),
+      suffixIcon: suffixIcon,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      disabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: EsicColors.primaryMaroon,
+          width: 1.4,
+        ),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: EsicColors.notVerifiedText,
+          width: 1.2,
+        ),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: EsicColors.notVerifiedText,
+          width: 1.4,
         ),
       ),
     );
@@ -903,65 +1008,81 @@ class _InfoItem extends StatelessWidget {
 
 class _AuthMethodCard extends StatelessWidget {
   final IconData icon;
-  final String buttonLabel;
+  final String title;
+  final String subtitle;
+  final bool isSelected;
   final VoidCallback? onTap;
 
   const _AuthMethodCard({
     required this.icon,
-    required this.buttonLabel,
+    required this.title,
+    required this.subtitle,
+    this.isSelected = false,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
+    return Material(
+      color: isSelected
+          ? EsicColors.primaryMaroonLight.withValues(alpha: 0.6)
+          : EsicColors.primaryMaroonSoft,
       borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: EsicColors.primaryMaroonLight),
-        ),
-        child: Column(
-          children: [
-            Container(
-              height: 54,
-              width: 54,
-              decoration: BoxDecoration(
-                color: EsicColors.primaryMaroonLight,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                icon,
-                size: 28,
-                color: EsicColors.primaryMaroon,
-              ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isSelected
+                  ? EsicColors.primaryMaroon
+                  : EsicColors.primaryMaroonLight,
+              width: isSelected ? 1.4 : 1.1,
             ),
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(minHeight: 44),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: EsicColors.primaryMaroonSoft,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: EsicColors.primaryMaroon),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                height: 46,
+                width: 46,
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? EsicColors.primaryMaroon
+                      : EsicColors.primaryMaroonLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 24,
+                  color: isSelected ? Colors.white : EsicColors.primaryMaroon,
+                ),
               ),
-              child: Text(
-                buttonLabel,
+              const SizedBox(height: 10),
+              Text(
+                title,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: EsicColors.primaryMaroon,
                   fontWeight: FontWeight.w600,
-                  fontSize: 12.5,
-                  height: 1.2,
+                  fontSize: 13,
+                  height: 1.25,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 3),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: EsicColors.textSecondary,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

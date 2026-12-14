@@ -190,7 +190,7 @@ void main() {
         await tester.tap(find.text('Not Verified'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Update Aadhaar'), findsWidgets);
+        expect(find.text('Update Aadhaar'), findsOneWidget);
         expect(find.text('Enter Aadhaar Number'), findsOneWidget);
 
         // Enter valid 12-digit Aadhaar number -> reveals Get OTP & Face Authentication
@@ -201,7 +201,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Get OTP'), findsOneWidget);
-        expect(find.text('Face\nAuthentication'), findsOneWidget);
+        expect(find.text('Face Authentication'), findsOneWidget);
 
         // Request OTP
         await tester.tap(find.text('Get OTP'));

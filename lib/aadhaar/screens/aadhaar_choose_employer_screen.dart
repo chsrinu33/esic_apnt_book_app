@@ -237,68 +237,111 @@ class _AadhaarChooseEmployerScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Insured Person Details',
-                    style: TextStyle(
-                      color: EsicColors.textDark,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
                   Expanded(
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // Patient & Employer Card (matching existing white card design)
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               color: EsicColors.cardBg,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: EsicColors.borderLight),
+                              borderRadius: BorderRadius.circular(18),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.04),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  widget.patient.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: EsicColors.textDark,
-                                    fontSize: 14.5,
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 40,
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        color: EsicColors.primaryMaroonLight,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        widget.patient.initials,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: EsicColors.primaryMaroon,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            widget.patient.name,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              color: EsicColors.textDark,
+                                              fontSize: 15,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            widget.patient.relationship,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: EsicColors.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 9,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: EsicColors.primaryMaroonLight,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        'IP: ${widget.ipNumber}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          color: EsicColors.primaryMaroon,
+                                          fontSize: 11.5,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 14),
+                                  child: Divider(
+                                    height: 1,
+                                    color: Color(0xFFF0F0F2),
                                   ),
                                 ),
-                                const SizedBox(height: 10),
                                 const Text(
-                                  'IP Number',
+                                  'Employer Name (Employer Code)',
                                   style: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    color: EsicColors.textSecondary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  widget.ipNumber,
-                                  style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                     color: EsicColors.textDark,
                                     fontSize: 13.5,
                                   ),
                                 ),
-                                const SizedBox(height: 14),
-                                const Text(
-                                  'Employer Name (Employer Code)',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    color: EsicColors.textSecondary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 10),
                                 if (_employers.isEmpty && !_isLoading)
                                   const Padding(
                                     padding: EdgeInsets.symmetric(vertical: 12),
@@ -317,7 +360,7 @@ class _AadhaarChooseEmployerScreenState
                                         const NeverScrollableScrollPhysics(),
                                     itemCount: _employers.length,
                                     separatorBuilder: (_, _) =>
-                                        const SizedBox(height: 8),
+                                        const SizedBox(height: 10),
                                     itemBuilder: (context, index) {
                                       final employer = _employers[index];
                                       final isSelected =
@@ -328,22 +371,23 @@ class _AadhaarChooseEmployerScreenState
                                             () => _selectedIndex = index,
                                           );
                                         },
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(12),
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 10,
+                                            horizontal: 12,
+                                            vertical: 12,
                                           ),
                                           decoration: BoxDecoration(
                                             color: isSelected
                                                 ? EsicColors.primaryMaroonSoft
-                                                : EsicColors.scaffoldBg,
+                                                : const Color(0xFFF6F6F7),
                                             borderRadius:
-                                                BorderRadius.circular(10),
+                                                BorderRadius.circular(12),
                                             border: Border.all(
                                               color: isSelected
                                                   ? EsicColors.primaryMaroon
-                                                  : EsicColors.borderLight,
+                                                  : Colors.transparent,
+                                              width: 1.2,
                                             ),
                                           ),
                                           child: Row(
@@ -364,10 +408,10 @@ class _AadhaarChooseEmployerScreenState
                                                 child: Text(
                                                   '${employer.emprName} (${employer.emprCode})',
                                                   style: TextStyle(
-                                                    fontSize: 12.5,
+                                                    fontSize: 13,
                                                     fontWeight: isSelected
                                                         ? FontWeight.w600
-                                                        : FontWeight.w400,
+                                                        : FontWeight.w500,
                                                     color: EsicColors.textDark,
                                                   ),
                                                 ),
@@ -385,10 +429,10 @@ class _AadhaarChooseEmployerScreenState
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: EsicColors.notVerifiedBg,
+                              color: EsicColors.primaryMaroonSoft,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: EsicColors.notVerifiedBorder,
+                                color: EsicColors.primaryMaroonLight,
                               ),
                             ),
                             child: const Row(
@@ -397,15 +441,15 @@ class _AadhaarChooseEmployerScreenState
                                 Icon(
                                   Icons.info_outline_rounded,
                                   size: 18,
-                                  color: EsicColors.notVerifiedText,
+                                  color: EsicColors.primaryMaroon,
                                 ),
                                 SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     AadhaarConstants.selectEmployerInfoMsg,
                                     style: TextStyle(
-                                      color: EsicColors.notVerifiedText,
-                                      fontSize: 11.5,
+                                      color: EsicColors.textPrimary,
+                                      fontSize: 12,
                                       height: 1.4,
                                       fontWeight: FontWeight.w500,
                                     ),

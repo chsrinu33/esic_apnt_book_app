@@ -133,15 +133,17 @@ Future<void> showFaceRdInstallDialog(
                       onPressed: () => Navigator.of(dialogContext).pop(),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(46),
-                        side: const BorderSide(color: EsicColors.borderLight),
+                        foregroundColor: EsicColors.primaryMaroon,
+                        backgroundColor: EsicColors.primaryMaroonLight,
+                        side: BorderSide.none,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(24),
                         ),
                       ),
                       child: const Text(
                         'Cancel',
                         style: TextStyle(
-                          color: EsicColors.textSecondary,
+                          color: EsicColors.primaryMaroon,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -160,7 +162,7 @@ Future<void> showFaceRdInstallDialog(
                         minimumSize: const Size.fromHeight(46),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(24),
                         ),
                       ),
                       child: const Text(
